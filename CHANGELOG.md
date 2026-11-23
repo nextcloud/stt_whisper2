@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.6.1] - 2026-11-23
+
+### Fixed
+
+- chore: Upgrade ctranslate dependency
+- chore: Upgrade base image
+- chore: Upgrade cuDNN and cuBLAS
+
 ## [2.6.0] - 2026-11-17
 ### New
  - Support for Nextcloud 36
