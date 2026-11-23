@@ -1,5 +1,8 @@
 FROM nvidia/cuda:12.2.2-cudnn8-devel-ubuntu22.04
 
+# Prevent tzdata (pulled in by software-properties-common) from prompting for a timezone
+ARG DEBIAN_FRONTEND=noninteractive
+
 # Ubuntu 22.04 only ships Python 3.10, so get 3.12 from the deadsnakes PPA
 RUN \
   apt update && \
