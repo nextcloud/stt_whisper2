@@ -31,7 +31,7 @@ help:
 .PHONY: build-push
 build-push:
 	docker login ghcr.io
-	docker buildx build --push --platform linux/amd64 --tag ghcr.io/nextcloud/$(APP_ID):$(APP_VERSION) .
+	docker buildx build --push --pull --no-cache --platform linux/amd64 --tag ghcr.io/nextcloud/$(APP_ID):$(APP_VERSION) .
 
 .PHONY: run30
 run30:

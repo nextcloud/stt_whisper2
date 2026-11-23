@@ -9,14 +9,13 @@ readme = "README.md"
 package-mode = false
 
 [tool.poetry.dependencies]
-# ctranslate2 4.4.0 has no wheels for Python > 3.12
 python = ">=3.12,<3.13"
 nc-py-api = {version = "0.22.0", extras = ["app"]}
 pydantic = "^2.12"
 faster-whisper = "^1.2.0"
 python-multipart = ">=0.0.20"
-# ctranslate2 4.4.0 needs cuDNN 8 + cuBLAS 12, matching the Docker base image
-ctranslate2 = "4.4.0"
+# ctranslate2 >= 4.5 needs cuDNN 9 + cuBLAS 12, matching the Docker base image
+ctranslate2 = "^4.6"
 niquests = "^3.15"
 requests = "^2.32"
 av = ">=16,<19"

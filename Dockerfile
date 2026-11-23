@@ -1,15 +1,13 @@
-FROM nvidia/cuda:12.2.2-cudnn8-devel-ubuntu22.04
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 
-# Prevent tzdata (pulled in by software-properties-common) from prompting for a timezone
+# Prevent tzdata from prompting for a timezone
 ARG DEBIAN_FRONTEND=noninteractive
 
-# Ubuntu 22.04 only ships Python 3.10, so get 3.12 from the deadsnakes PPA
+# Ubuntu 24.04 ships Python 3.12; upgrade to pick up security fixes released since the base image was built
 RUN \
-  apt update && \
-  apt install -y software-properties-common && \
-  add-apt-repository -y ppa:deadsnakes/ppa && \
-  apt update && \
-  apt install -y python3.12 python3.12-venv pipx curl && \
+  apt-get update && \
+  apt-get upgrade -y && \
+  apt-get install -y python3.12 python3.12-venv pipx curl && \
   rm -rf /var/lib/apt/lists/*
 
 # Download and install FRP client with checksum verification
