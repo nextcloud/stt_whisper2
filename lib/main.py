@@ -382,7 +382,9 @@ def background_thread_task():
                 else:
                     transcript = build_transcript_srt(segments, info, report_progress)
             else:
-                timestamp_interval = timestamp_interval_for(task.get('input'))
+                # markers are for the plain provider only: on the enhanced path they
+                # would leak into the LLM reformulation and its raw fallback
+                timestamp_interval = 0 if enhanced else timestamp_interval_for(task.get('input'))
                 if timestamp_interval > 0:
                     transcript = build_transcript_text_timestamps(segments, info, report_progress, timestamp_interval)
                 else:

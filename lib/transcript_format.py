@@ -21,7 +21,6 @@ is unset, DEFAULT_INTERVAL_S applies.
 
 import os
 from math import floor
-from time import gmtime, strftime
 
 DEFAULT_INTERVAL_S = 300
 
@@ -32,7 +31,10 @@ except ValueError:
 
 
 def format_marker(seconds: float) -> str:
-    return strftime("[%H:%M:%S]", gmtime(seconds))
+    # hours are not capped at 24: recordings can run past a day
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, secs = divmod(remainder, 60)
+    return f"[{hours:02d}:{minutes:02d}:{secs:02d}]"
 
 
 def timestamp_interval_for(task_input: dict) -> int:
