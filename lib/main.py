@@ -34,6 +34,10 @@ from nc_py_api.ex_app.providers.task_processing import (
 )
 from ocs import get_file
 from per_turn import PER_TURN_LANGUAGE, transcribe_per_turn
+from transcript_format import (
+    build_transcript_text_timestamps,
+    timestamp_interval_for,
+)
 
 # rough share of the runtime spent on per-turn language detection, measured with large-v3-turbo
 PER_TURN_DETECTION_SHARE = 0.3
@@ -378,7 +382,11 @@ def background_thread_task():
                 else:
                     transcript = build_transcript_srt(segments, info, report_progress)
             else:
-                transcript = build_transcript_text(segments, info, report_progress)
+                timestamp_interval = timestamp_interval_for(task.get('input'))
+                if timestamp_interval > 0:
+                    transcript = build_transcript_text_timestamps(segments, info, report_progress, timestamp_interval)
+                else:
+                    transcript = build_transcript_text(segments, info, report_progress)
             del model
             LOGGER.info(f"transcription generated: {perf_counter() - time_start}s")
 
@@ -436,6 +444,23 @@ async def enabled_handler(enabled: bool, nc: AsyncNextcloudApp) -> str:
                 name='Nextcloud Local Speech-To-Text Whisper: '+model_name,
                 task_type='core:audio2text',
                 expected_runtime=120,
+                optional_input_shape=[
+                    ShapeDescriptor(
+                        name='format',
+                        description='Add periodic timestamp markers to the transcript',
+                        shape_type=ShapeType.ENUM,
+                    ),
+                ],
+                optional_input_shape_enum_values={
+                    'format': [
+                        ShapeEnumValue(name='Default', value='auto'),
+                        ShapeEnumValue(name='Plain text', value='plain'),
+                        ShapeEnumValue(name='Text with timestamps', value='timestamps'),
+                    ],
+                },
+                optional_input_shape_defaults={
+                    'format': 'auto',
+                },
             ))
 
             if supports_enhanced:
