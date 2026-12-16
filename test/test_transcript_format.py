@@ -64,6 +64,13 @@ def test_hours_in_marker():
     assert out == "[00:00:00] text0\n[01:00:00] text1"
 
 
+def test_marker_hours_not_capped_at_24():
+    out = transcript_format.build_transcript_text_timestamps(
+        segs(0.0, 91800.0), info(100000.0), lambda f: None, 300
+    )
+    assert out == "[00:00:00] text0\n[25:30:00] text1"
+
+
 def test_empty_segments():
     assert transcript_format.build_transcript_text_timestamps(
         [], info(), lambda f: None, 300
