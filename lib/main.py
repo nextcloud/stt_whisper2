@@ -34,6 +34,10 @@ from nc_py_api.ex_app.providers.task_processing import (
 )
 from ocs import get_file
 from per_turn import PER_TURN_LANGUAGE, transcribe_per_turn
+from transcript_format import (
+    build_transcript_text_timestamps,
+    timestamp_interval_for,
+)
 
 # rough share of the runtime spent on per-turn language detection, measured with large-v3-turbo
 PER_TURN_DETECTION_SHARE = 0.3
@@ -378,7 +382,13 @@ def background_thread_task():
                 else:
                     transcript = build_transcript_srt(segments, info, report_progress)
             else:
-                transcript = build_transcript_text(segments, info, report_progress)
+                # markers are for the plain provider only: on the enhanced path they
+                # would leak into the LLM reformulation and its raw fallback
+                timestamp_interval = 0 if enhanced else timestamp_interval_for(task.get('input'))
+                if timestamp_interval > 0:
+                    transcript = build_transcript_text_timestamps(segments, info, report_progress, timestamp_interval)
+                else:
+                    transcript = build_transcript_text(segments, info, report_progress)
             del model
             LOGGER.info(f"transcription generated: {perf_counter() - time_start}s")
 
@@ -431,12 +441,41 @@ async def enabled_handler(enabled: bool, nc: AsyncNextcloudApp) -> str:
         ENABLED.set()
         LOGGER.info("Hello from %s", nc.app_cfg.app_name)
         for model_name, _ in models.items():
-            await nc.providers.task_processing.register(TaskProcessingProvider(
+            provider_kwargs = dict(
                 id=provider_id_for(model_name),
                 name='Nextcloud Local Speech-To-Text Whisper: '+model_name,
                 task_type='core:audio2text',
                 expected_runtime=120,
-            ))
+            )
+            try:
+                await nc.providers.task_processing.register(TaskProcessingProvider(
+                    **provider_kwargs,
+                    optional_input_shape=[
+                        ShapeDescriptor(
+                            name='format',
+                            description='Add periodic timestamp markers to the transcript',
+                            shape_type=ShapeType.ENUM,
+                        ),
+                    ],
+                    optional_input_shape_enum_values={
+                        'format': [
+                            ShapeEnumValue(name='Default', value='auto'),
+                            ShapeEnumValue(name='Plain text', value='plain'),
+                            ShapeEnumValue(name='Text with timestamps', value='timestamps'),
+                        ],
+                    },
+                    optional_input_shape_defaults={
+                        'format': 'auto',
+                    },
+                ))
+            except NextcloudException as e:
+                # app_api releases before v30.0.11/v31.0.5/v32.0.0 expect optional
+                # shapes as a map keyed by slot name and reject the list form that
+                # nc_py_api sends; on such servers register without the option.
+                if e.status_code != 400:
+                    raise
+                LOGGER.warning('This app_api version does not accept list-shaped optional_input_shape; the transcript format option is disabled')
+                await nc.providers.task_processing.register(TaskProcessingProvider(**provider_kwargs))
 
             if supports_enhanced:
                 await nc.providers.task_processing.register(TaskProcessingProvider(
