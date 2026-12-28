@@ -43,6 +43,11 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 		</docker-install>
 		<environment-variables>
 			<variable>
+				<name>STT_WHISPER2_CPU_THREADS</name>
+				<display-name>CPU threads per transcription</display-name>
+				<description>Positive integer capping the CPU threads faster-whisper uses per transcription. Default: 0, the library default (4 threads, OMP_NUM_THREADS honoured)</description>
+			</variable>
+			<variable>
 				<name>STT_WHISPER2_VAD_FILTER</name>
 				<display-name>Enable Voice Activity Detection filter</display-name>
 				<description>Set to 1 to only transcribe audio parts that pass the voice activity filter. This helps reduce hallucinations on long audio files. Default: 1</description>

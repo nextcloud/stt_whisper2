@@ -91,16 +91,12 @@ def create_model_loader(file_path):
     if device != "cuda":  # other GPUs are currently not supported by Whisper
         device = "cpu"
 
-    # faster-whisper defaults to 4 threads; the documented behaviour is to
-    # use all cores. STT_WHISPER2_CPU_THREADS caps them, then OMP_NUM_THREADS
-    # is honoured as before (passing a non-zero value to the library would
-    # override it). The default follows the CPUs the process may actually
-    # run on, so a CPU-pinned container does not get the host's core count.
-    default_threads = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 0)
+    # 0 is the faster-whisper default (4 threads, OMP_NUM_THREADS honoured by
+    # the library itself); a positive value caps the threads per transcription
     try:
-        cpu_threads = int(os.environ.get("STT_WHISPER2_CPU_THREADS", os.environ.get("OMP_NUM_THREADS", default_threads)))
+        cpu_threads = int(os.environ.get("STT_WHISPER2_CPU_THREADS", "0"))
     except:
-        raise Exception('Failed to parse the CPU thread settings. They must be valid numbers')
+        raise Exception('Failed to parse STT_WHISPER2_CPU_THREADS. It must be a valid number')
 
     return lambda: WhisperModel(file_path, device=device, cpu_threads=cpu_threads)
 
