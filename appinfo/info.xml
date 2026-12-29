@@ -90,7 +90,7 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 			<variable>
 				<name>STT_WHISPER2_TIMESTAMP_INTERVAL_S</name>
 				<display-name>Timestamp markers: interval in seconds</display-name>
-				<description>Positive integer. Plain transcripts get a [HH:MM:SS] marker line at each interval boundary. 0 disables the markers. Default: 0</description>
+				<description>Positive integer. Plain transcripts get a [HH:MM:SS] marker at each interval boundary. 0 disables the markers. Default: 0</description>
 			</variable>
 		</environment-variables>
 	</external-app>

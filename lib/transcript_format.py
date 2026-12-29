@@ -3,7 +3,7 @@ Periodic timestamp markers in the plain-text transcript (nextcloud/stt_whisper2#
 
 The plain transcript is segment text concatenated with no time information,
 which makes long recordings (e.g. Talk calls) hard to navigate. When enabled,
-this inserts a `[HH:MM:SS]` marker line before the first segment that starts
+this inserts a `[HH:MM:SS]` marker before the first segment that starts
 at or after each interval boundary, e.g. with the default 300 s:
 
     [00:00:00] Welcome everyone, let's start.
